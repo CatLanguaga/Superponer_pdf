@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Superpone PDFs e imágenes en capas para comparar versiones, revisar márgenes y verificar alineación. Ajusta opacidad y exporta a PNG. Sin subir archivos." />
+    <title>Superponer PDF</title>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Superponer PDF — Compara PDFs e imágenes en capas online" />
+    <meta property="og:description" content="Herramienta gratuita para superponer dos PDFs o imágenes, ajustar opacidad y alineación, y exportar el resultado en PNG. Todo se procesa en tu navegador, sin subir archivos a ningún servidor." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="Superponer PDF" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Superponer PDF — Compara PDFs e imágenes en capas online" />
+    <meta name="twitter:description" content="Superpone PDFs o imágenes en capas, ajusta opacidad y alineación, y exporta a PNG. 100% en tu navegador." />
+    <meta name="twitter:image" content="/og-image.png" />
+  </head>
+  <body>
+    <div id="app">
+
+      <header>
+        <span class="logo-icon">⧉</span>
+        <h1>Superponer PDF</h1>
+        <p class="tagline">Compara y superpone PDFs o imágenes en capas, ajusta opacidad y alineación, y exporta el resultado en PNG. Sin subir archivos.</p>
+      </header>
+
+      <main>
+        <!-- Panel Capa A -->
+        <aside class="layer-panel" id="panel-a">
+          <div class="panel-header">
+            <span class="layer-badge layer-badge--a">A</span>
+            <span class="layer-title">Capa A</span>
+            <button class="btn-icon btn-clear" id="clear-a" title="Quitar capa" hidden>✕</button>
+          </div>
+
+          <div class="drop-zone" id="drop-a" data-layer="a">
+            <input type="file" id="file-a" accept=".pdf,image/png,image/jpeg,image/webp" hidden />
+            <div class="drop-idle">
+              <span class="drop-icon">⊕</span>
+              <p>Arrastra PDF o imagen</p>
+              <button class="btn-secondary" id="pick-a">Seleccionar archivo</button>
+            </div>
+            <div class="drop-hover">
+              <span class="drop-icon">⬇</span>
+              <p>Suelta aquí</p>
+            </div>
+            <div class="drop-loaded">
+              <canvas id="thumb-a"></canvas>
+            </div>
+          </div>
+
+          <div class="layer-controls" id="controls-a" hidden>
+            <label class="control-row">
+              <span>Opacidad</span>
+              <input type="range" id="opacity-a" min="0" max="100" value="100" />
+              <div class="value-input-group">
+                <input type="number" class="value-input" id="opacity-a-num" min="0" max="100" value="100" />
+                <span>%</span>
+              </div>
+            </label>
+            <div class="page-control" id="page-control-a" hidden>
+              <label class="control-row">
+                <span>Página</span>
+                <div class="page-nav">
+                  <button class="btn-icon" id="page-a-prev">‹</button>
+                  <span id="page-a-info">1 / 1</span>
+                  <button class="btn-icon" id="page-a-next">›</button>
+                  <button class="btn-icon" id="page-a-pick" title="Elegir página">▦</button>
+                </div>
+              </label>
+            </div>
+            <div class="offset-display" id="offset-display-a" hidden>
+              <span>Posición</span>
+              <div class="offset-inputs">
+                <input type="number" class="offset-input" id="offset-a-x" step="1" value="0" />
+                <input type="number" class="offset-input" id="offset-a-y" step="1" value="0" />
+              </div>
+              <button class="btn-offset-reset" id="offset-reset-a">Centrar</button>
+            </div>
+            <div class="file-info" id="file-info-a"></div>
+          </div>
+        </aside>
+
+        <!-- Canvas central -->
+        <section class="canvas-area" id="canvas-area">
+          <div class="canvas-empty" id="canvas-empty">
+            <span class="empty-icon">⧉</span>
+            <p>Carga al menos una capa para comenzar</p>
+          </div>
+          <div class="canvas-wrapper" id="canvas-wrapper" hidden>
+            <canvas id="output-canvas"></canvas>
+          </div>
+          <div class="drag-toolbar">
+            <span class="drag-label">Arrastrar:</span>
+            <button class="btn-drag-mode" id="drag-mode-a" data-layer="a" data-active="false">
+              <span class="layer-badge layer-badge--a" style="width:16px;height:16px;font-size:9px">A</span>
+              Capa A
+            </button>
+            <button class="btn-drag-mode" id="drag-mode-b" data-layer="b" data-active="false">
+              <span class="layer-badge layer-badge--b" style="width:16px;height:16px;font-size:9px">B</span>
+              Capa B
+            </button>
+            <button class="btn-icon" id="reset-offsets" title="Centrar ambas capas">⌖</button>
+          </div>
+          <div class="zoom-bar">
+            <button class="btn-icon" id="zoom-out">−</button>
+            <span id="zoom-level">100%</span>
+            <button class="btn-icon" id="zoom-in">+</button>
+            <button class="btn-ghost" id="zoom-reset">Reset zoom</button>
+          </div>
+        </section>
+
+        <!-- Panel Capa B -->
+        <aside class="layer-panel" id="panel-b">
+          <div class="panel-header">
+            <span class="layer-badge layer-badge--b">B</span>
+            <span class="layer-title">Capa B</span>
+            <button class="btn-icon btn-clear" id="clear-b" title="Quitar capa" hidden>✕</button>
+          </div>
+
+          <div class="drop-zone" id="drop-b" data-layer="b">
+            <input type="file" id="file-b" accept=".pdf,image/png,image/jpeg,image/webp" hidden />
+            <div class="drop-idle">
+              <span class="drop-icon">⊕</span>
+              <p>Arrastra PDF o imagen</p>
+              <button class="btn-secondary" id="pick-b">Seleccionar archivo</button>
+            </div>
+            <div class="drop-hover">
+              <span class="drop-icon">⬇</span>
+              <p>Suelta aquí</p>
+            </div>
+            <div class="drop-loaded">
+              <canvas id="thumb-b"></canvas>
+            </div>
+          </div>
+
+          <div class="layer-controls" id="controls-b" hidden>
+            <label class="control-row">
+              <span>Opacidad</span>
+              <input type="range" id="opacity-b" min="0" max="100" value="80" />
+              <div class="value-input-group">
+                <input type="number" class="value-input" id="opacity-b-num" min="0" max="100" value="80" />
+                <span>%</span>
+              </div>
+            </label>
+            <div class="page-control" id="page-control-b" hidden>
+              <label class="control-row">
+                <span>Página</span>
+                <div class="page-nav">
+                  <button class="btn-icon" id="page-b-prev">‹</button>
+                  <span id="page-b-info">1 / 1</span>
+                  <button class="btn-icon" id="page-b-next">›</button>
+                  <button class="btn-icon" id="page-b-pick" title="Elegir página">▦</button>
+                </div>
+              </label>
+            </div>
+            <div class="offset-display" id="offset-display-b" hidden>
+              <span>Posición</span>
+              <div class="offset-inputs">
+                <input type="number" class="offset-input" id="offset-b-x" step="1" value="0" />
+                <input type="number" class="offset-input" id="offset-b-y" step="1" value="0" />
+              </div>
+              <button class="btn-offset-reset" id="offset-reset-b">Centrar</button>
+            </div>
+            <div class="file-info" id="file-info-b"></div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Barra de acciones -->
+      <footer class="action-bar">
+        <button class="btn-secondary" id="btn-swap" disabled>⇄ Intercambiar capas</button>
+        <button class="btn-secondary" id="btn-reset" disabled>↺ Reset vista</button>
+        <button class="btn-primary" id="btn-export" disabled>↓ Exportar PNG</button>
+      </footer>
+
+      <!-- Toast de error -->
+      <div class="toast" id="toast" hidden></div>
+
+      <!-- Selector de página PDF -->
+      <div class="modal-overlay" id="page-picker" hidden>
+        <div class="modal-box">
+          <div class="modal-header">
+            <span id="page-picker-title">Elegir página</span>
+            <button class="btn-icon" id="page-picker-close">✕</button>
+          </div>
+          <div class="page-picker-grid" id="page-picker-grid"></div>
+        </div>
+      </div>
+
+      <!-- Contenido SEO -->
+      <div class="seo-content">
+
+        <section id="como-funciona" class="seo-section" aria-labelledby="como-funciona-h2">
+          <h2 id="como-funciona-h2">Cómo superponer dos PDFs o imágenes en 3 pasos</h2>
+          <p class="seo-intro">
+            Superponer PDF te deja comparar dos documentos, plantillas o imágenes colocando uno encima
+            del otro con opacidad ajustable, para detectar diferencias de alineación, márgenes o contenido
+            a simple vista. Todo el proceso ocurre en tu navegador: los archivos nunca se suben a un servidor.
+          </p>
+          <ol class="steps-grid">
+            <li class="step-card">
+              <span class="step-number">1</span>
+              <h3>Carga tus dos archivos</h3>
+              <p>Arrastra o selecciona un PDF o imagen (PNG, JPG, WEBP) en la Capa A y otro en la Capa B. Si el PDF tiene varias páginas, elige la página exacta desde la miniatura.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-number">2</span>
+              <h3>Ajusta opacidad y alineación</h3>
+              <p>Baja la opacidad de una capa para ver la otra a través, arrastra directamente sobre el lienzo para mover cada capa o corrige la posición con las coordenadas X/Y exactas.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-number">3</span>
+              <h3>Exporta el resultado</h3>
+              <p>Cuando la superposición se vea como quieres, exporta el resultado como imagen PNG en un clic, lista para compartir o archivar como evidencia de la comparación.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="casos-de-uso" class="seo-section seo-section--alt" aria-labelledby="casos-de-uso-h2">
+          <h2 id="casos-de-uso-h2">Casos de uso: para qué sirve superponer PDFs e imágenes</h2>
+          <div class="usecases-grid">
+            <article class="usecase-card">
+              <h3>Comparar versiones de un documento</h3>
+              <p>Detecta qué cambió entre dos versiones de un contrato, propuesta o informe superponiéndolas y bajando la opacidad de la más reciente.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Revisar márgenes antes de imprimir</h3>
+              <p>Verifica que el contenido de tu diseño quede dentro del área de sangrado y márgenes de impresión superponiéndolo con la plantilla de la imprenta.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Validar plantillas de diseño</h3>
+              <p>Compara un mockup contra la maquetación final para confirmar que tipografías, logos y bloques quedaron en la posición acordada.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Verificar alineación de formularios</h3>
+              <p>Superpone el PDF de un formulario escaneado con su plantilla original para comprobar que los campos rellenados caen donde deben.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Detectar cambios en planos o diagramas</h3>
+              <p>Compara dos revisiones de un plano técnico o diagrama de arquitectura para ubicar rápidamente qué elementos se movieron o eliminaron.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Comparar capturas de pantalla de diseño web</h3>
+              <p>Alinea una captura de un sitio en producción sobre el diseño original en Figma exportado como imagen, para hacer QA visual píxel a píxel.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="preguntas-frecuentes" class="seo-section" aria-labelledby="faq-h2">
+          <h2 id="faq-h2">Preguntas frecuentes</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>¿Mis archivos se suben a algún servidor?</summary>
+              <p>No. Superponer PDF procesa todo en tu navegador usando JavaScript y APIs del navegador (Canvas, PDF.js). Los archivos nunca salen de tu computadora ni se envían a ningún servidor externo.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Qué formatos de archivo puedo usar?</summary>
+              <p>Puedes cargar archivos PDF y también imágenes en formato PNG, JPG o WEBP, en cualquier combinación entre la Capa A y la Capa B (por ejemplo, un PDF contra una imagen).</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Puedo elegir qué página comparar de un PDF de varias páginas?</summary>
+              <p>Sí. Al cargar un PDF con más de una página se abre automáticamente un selector con miniaturas de todas las páginas; también puedes reabrirlo en cualquier momento con el botón de página.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Cómo ajusto la posición de cada capa?</summary>
+              <p>Puedes arrastrar directamente sobre el lienzo central con el modo de arrastre activo en Capa A o Capa B, o escribir manualmente las coordenadas X e Y en los campos de posición de cada panel. El botón Centrar reinicia el desplazamiento.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿En qué formato se exporta el resultado?</summary>
+              <p>El resultado de la superposición se exporta como una imagen PNG, con la opacidad y posición configuradas en pantalla, lista para descargar y compartir.</p>
+            </details>
+            <details class="faq-item">
+              <summary>¿Tiene costo usar esta herramienta?</summary>
+              <p>No, Superponer PDF es gratuita y no requiere registro ni instalación. Se ejecuta directamente en tu navegador.</p>
+            </details>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="site-footer">
+        <p>Superponer PDF — herramienta gratuita para comparar PDFs e imágenes en capas, 100% en tu navegador.</p>
+      </footer>
+
+    </div>
+    <script type="module" src="/src/main.js"></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Mis archivos se suben a algún servidor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Superponer PDF procesa todo en tu navegador usando JavaScript y APIs del navegador (Canvas, PDF.js). Los archivos nunca salen de tu computadora ni se envían a ningún servidor externo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué formatos de archivo puedo usar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Puedes cargar archivos PDF y también imágenes en formato PNG, JPG o WEBP, en cualquier combinación entre la Capa A y la Capa B (por ejemplo, un PDF contra una imagen)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Puedo elegir qué página comparar de un PDF de varias páginas?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sí. Al cargar un PDF con más de una página se abre automáticamente un selector con miniaturas de todas las páginas; también puedes reabrirlo en cualquier momento con el botón de página."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo ajusto la posición de cada capa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Puedes arrastrar directamente sobre el lienzo central con el modo de arrastre activo en Capa A o Capa B, o escribir manualmente las coordenadas X e Y en los campos de posición de cada panel. El botón Centrar reinicia el desplazamiento."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿En qué formato se exporta el resultado?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El resultado de la superposición se exporta como una imagen PNG, con la opacidad y posición configuradas en pantalla, lista para descargar y compartir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Tiene costo usar esta herramienta?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, Superponer PDF es gratuita y no requiere registro ni instalación. Se ejecuta directamente en tu navegador."
+          }
+        }
+      ]
+    }
+    </script>
+  </body>
+</html>
