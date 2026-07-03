@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Overlay PDFs and images in layers to compare versions, check margins and verify alignment. Adjust opacity and export to PNG. No file uploads." />
+    <title>Overlay PDF</title>
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Overlay PDF — Compare PDFs and images in layers online" />
+    <meta property="og:description" content="Free tool to overlay two PDFs or images, adjust opacity and alignment, and export the result as PNG. Everything runs in your browser, no files are uploaded to any server." />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:site_name" content="Overlay PDF" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Overlay PDF — Compare PDFs and images in layers online" />
+    <meta name="twitter:description" content="Overlay PDFs or images in layers, adjust opacity and alignment, and export to PNG. 100% in your browser." />
+    <meta name="twitter:image" content="/og-image.png" />
+  </head>
+  <body>
+    <div id="app">
+
+      <header>
+        <span class="logo-icon">⧉</span>
+        <h1>Overlay PDF</h1>
+        <p class="tagline">Compare and overlay PDFs or images in layers, adjust opacity and alignment, and export the result as PNG. No file uploads.</p>
+        <a class="lang-switch" href="/" hreflang="es" lang="es">Español</a>
+      </header>
+
+      <main>
+        <!-- Layer A panel -->
+        <aside class="layer-panel" id="panel-a">
+          <div class="panel-header">
+            <span class="layer-badge layer-badge--a">A</span>
+            <span class="layer-title">Layer A</span>
+            <button class="btn-icon btn-clear" id="clear-a" title="Remove layer" hidden>✕</button>
+          </div>
+
+          <div class="drop-zone" id="drop-a" data-layer="a">
+            <input type="file" id="file-a" accept=".pdf,image/png,image/jpeg,image/webp" hidden />
+            <div class="drop-idle">
+              <span class="drop-icon">⊕</span>
+              <p>Drag a PDF or image</p>
+              <button class="btn-secondary" id="pick-a">Choose file</button>
+            </div>
+            <div class="drop-hover">
+              <span class="drop-icon">⬇</span>
+              <p>Drop here</p>
+            </div>
+            <div class="drop-loaded">
+              <canvas id="thumb-a"></canvas>
+            </div>
+          </div>
+
+          <div class="layer-controls" id="controls-a" hidden>
+            <label class="control-row">
+              <span>Opacity</span>
+              <input type="range" id="opacity-a" min="0" max="100" value="100" />
+              <div class="value-input-group">
+                <input type="number" class="value-input" id="opacity-a-num" min="0" max="100" value="100" />
+                <span>%</span>
+              </div>
+            </label>
+            <div class="page-control" id="page-control-a" hidden>
+              <label class="control-row">
+                <span>Page</span>
+                <div class="page-nav">
+                  <button class="btn-icon" id="page-a-prev">‹</button>
+                  <span id="page-a-info">1 / 1</span>
+                  <button class="btn-icon" id="page-a-next">›</button>
+                  <button class="btn-icon" id="page-a-pick" title="Choose page">▦</button>
+                </div>
+              </label>
+            </div>
+            <div class="offset-display" id="offset-display-a" hidden>
+              <span>Position</span>
+              <div class="offset-inputs">
+                <input type="number" class="offset-input" id="offset-a-x" step="1" value="0" />
+                <input type="number" class="offset-input" id="offset-a-y" step="1" value="0" />
+              </div>
+              <button class="btn-offset-reset" id="offset-reset-a">Center</button>
+            </div>
+            <div class="file-info" id="file-info-a"></div>
+          </div>
+        </aside>
+
+        <!-- Center canvas -->
+        <section class="canvas-area" id="canvas-area">
+          <div class="canvas-empty" id="canvas-empty">
+            <span class="empty-icon">⧉</span>
+            <p>Load at least one layer to start</p>
+          </div>
+          <div class="canvas-wrapper" id="canvas-wrapper" hidden>
+            <canvas id="output-canvas"></canvas>
+          </div>
+          <div class="drag-toolbar">
+            <span class="drag-label">Drag:</span>
+            <button class="btn-drag-mode" id="drag-mode-a" data-layer="a" data-active="false">
+              <span class="layer-badge layer-badge--a" style="width:16px;height:16px;font-size:9px">A</span>
+              Layer A
+            </button>
+            <button class="btn-drag-mode" id="drag-mode-b" data-layer="b" data-active="false">
+              <span class="layer-badge layer-badge--b" style="width:16px;height:16px;font-size:9px">B</span>
+              Layer B
+            </button>
+            <button class="btn-icon" id="reset-offsets" title="Center both layers">⌖</button>
+          </div>
+          <div class="zoom-bar">
+            <button class="btn-icon" id="zoom-out">−</button>
+            <span id="zoom-level">100%</span>
+            <button class="btn-icon" id="zoom-in">+</button>
+            <button class="btn-ghost" id="zoom-reset">Reset zoom</button>
+          </div>
+        </section>
+
+        <!-- Layer B panel -->
+        <aside class="layer-panel" id="panel-b">
+          <div class="panel-header">
+            <span class="layer-badge layer-badge--b">B</span>
+            <span class="layer-title">Layer B</span>
+            <button class="btn-icon btn-clear" id="clear-b" title="Remove layer" hidden>✕</button>
+          </div>
+
+          <div class="drop-zone" id="drop-b" data-layer="b">
+            <input type="file" id="file-b" accept=".pdf,image/png,image/jpeg,image/webp" hidden />
+            <div class="drop-idle">
+              <span class="drop-icon">⊕</span>
+              <p>Drag a PDF or image</p>
+              <button class="btn-secondary" id="pick-b">Choose file</button>
+            </div>
+            <div class="drop-hover">
+              <span class="drop-icon">⬇</span>
+              <p>Drop here</p>
+            </div>
+            <div class="drop-loaded">
+              <canvas id="thumb-b"></canvas>
+            </div>
+          </div>
+
+          <div class="layer-controls" id="controls-b" hidden>
+            <label class="control-row">
+              <span>Opacity</span>
+              <input type="range" id="opacity-b" min="0" max="100" value="80" />
+              <div class="value-input-group">
+                <input type="number" class="value-input" id="opacity-b-num" min="0" max="100" value="80" />
+                <span>%</span>
+              </div>
+            </label>
+            <div class="page-control" id="page-control-b" hidden>
+              <label class="control-row">
+                <span>Page</span>
+                <div class="page-nav">
+                  <button class="btn-icon" id="page-b-prev">‹</button>
+                  <span id="page-b-info">1 / 1</span>
+                  <button class="btn-icon" id="page-b-next">›</button>
+                  <button class="btn-icon" id="page-b-pick" title="Choose page">▦</button>
+                </div>
+              </label>
+            </div>
+            <div class="offset-display" id="offset-display-b" hidden>
+              <span>Position</span>
+              <div class="offset-inputs">
+                <input type="number" class="offset-input" id="offset-b-x" step="1" value="0" />
+                <input type="number" class="offset-input" id="offset-b-y" step="1" value="0" />
+              </div>
+              <button class="btn-offset-reset" id="offset-reset-b">Center</button>
+            </div>
+            <div class="file-info" id="file-info-b"></div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Action bar -->
+      <footer class="action-bar">
+        <button class="btn-secondary" id="btn-swap" disabled>⇄ Swap layers</button>
+        <button class="btn-secondary" id="btn-reset" disabled>↺ Reset view</button>
+        <button class="btn-primary" id="btn-export" disabled>↓ Export PNG</button>
+      </footer>
+
+      <!-- Error toast -->
+      <div class="toast" id="toast" hidden></div>
+
+      <!-- PDF page picker -->
+      <div class="modal-overlay" id="page-picker" hidden>
+        <div class="modal-box">
+          <div class="modal-header">
+            <span id="page-picker-title">Choose page</span>
+            <button class="btn-icon" id="page-picker-close">✕</button>
+          </div>
+          <div class="page-picker-grid" id="page-picker-grid"></div>
+        </div>
+      </div>
+
+      <!-- SEO content -->
+      <div class="seo-content">
+
+        <section id="how-it-works" class="seo-section" aria-labelledby="how-it-works-h2">
+          <h2 id="how-it-works-h2">How to overlay two PDFs or images in 3 steps</h2>
+          <p class="seo-intro">
+            Overlay PDF lets you compare two documents, templates or images by placing one on top
+            of the other with adjustable opacity, to spot differences in alignment, margins or content
+            at a glance. Everything happens in your browser: files are never uploaded to a server.
+          </p>
+          <ol class="steps-grid">
+            <li class="step-card">
+              <span class="step-number">1</span>
+              <h3>Load your two files</h3>
+              <p>Drag or select a PDF or image (PNG, JPG, WEBP) into Layer A and another into Layer B. If the PDF has multiple pages, pick the exact page from the thumbnail grid.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-number">2</span>
+              <h3>Adjust opacity and alignment</h3>
+              <p>Lower one layer's opacity to see through to the other, drag directly on the canvas to move each layer, or fix the position with exact X/Y coordinates.</p>
+            </li>
+            <li class="step-card">
+              <span class="step-number">3</span>
+              <h3>Export the result</h3>
+              <p>Once the overlay looks the way you want, export the result as a PNG image in one click, ready to share or archive as comparison evidence.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section id="use-cases" class="seo-section seo-section--alt" aria-labelledby="use-cases-h2">
+          <h2 id="use-cases-h2">Use cases: what overlaying PDFs and images is for</h2>
+          <div class="usecases-grid">
+            <article class="usecase-card">
+              <h3>Compare document versions</h3>
+              <p>Spot what changed between two versions of a contract, proposal or report by overlaying them and lowering the opacity of the most recent one.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Check margins before printing</h3>
+              <p>Verify your design content stays within the bleed and print margin area by overlaying it with the printer's template.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Validate design templates</h3>
+              <p>Compare a mockup against the final layout to confirm fonts, logos and blocks landed in the agreed position.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Verify form alignment</h3>
+              <p>Overlay a scanned form PDF with its original template to check that filled-in fields land where they should.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Detect changes in blueprints or diagrams</h3>
+              <p>Compare two revisions of a technical drawing or architecture diagram to quickly find which elements moved or were removed.</p>
+            </article>
+            <article class="usecase-card">
+              <h3>Compare web design screenshots</h3>
+              <p>Align a screenshot of a live site over the original Figma design exported as an image, for pixel-perfect visual QA.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="faq" class="seo-section" aria-labelledby="faq-h2">
+          <h2 id="faq-h2">Frequently asked questions</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>Are my files uploaded to a server?</summary>
+              <p>No. Overlay PDF processes everything in your browser using JavaScript and browser APIs (Canvas, PDF.js). Files never leave your computer or get sent to any external server.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What file formats can I use?</summary>
+              <p>You can load PDF files as well as images in PNG, JPG or WEBP format, in any combination between Layer A and Layer B (for example, a PDF against an image).</p>
+            </details>
+            <details class="faq-item">
+              <summary>Can I choose which page to compare from a multi-page PDF?</summary>
+              <p>Yes. Loading a PDF with more than one page automatically opens a picker with thumbnails of every page; you can also reopen it at any time with the page button.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How do I adjust each layer's position?</summary>
+              <p>You can drag directly on the center canvas with drag mode active on Layer A or Layer B, or manually type the X and Y coordinates in each panel's position fields. The Center button resets the offset.</p>
+            </details>
+            <details class="faq-item">
+              <summary>What format is the result exported in?</summary>
+              <p>The overlay result is exported as a PNG image, with the opacity and position configured on screen, ready to download and share.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Does using this tool cost anything?</summary>
+              <p>No, Overlay PDF is free and requires no sign-up or installation. It runs directly in your browser.</p>
+            </details>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="site-footer">
+        <p>Overlay PDF — free tool to compare PDFs and images in layers, 100% in your browser.</p>
+      </footer>
+
+    </div>
+    <script type="module" src="/src/main.js"></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my files uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Overlay PDF processes everything in your browser using JavaScript and browser APIs (Canvas, PDF.js). Files never leave your computer or get sent to any external server."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What file formats can I use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can load PDF files as well as images in PNG, JPG or WEBP format, in any combination between Layer A and Layer B (for example, a PDF against an image)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I choose which page to compare from a multi-page PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Loading a PDF with more than one page automatically opens a picker with thumbnails of every page; you can also reopen it at any time with the page button."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I adjust each layer's position?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can drag directly on the center canvas with drag mode active on Layer A or Layer B, or manually type the X and Y coordinates in each panel's position fields. The Center button resets the offset."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What format is the result exported in?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The overlay result is exported as a PNG image, with the opacity and position configured on screen, ready to download and share."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does using this tool cost anything?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No, Overlay PDF is free and requires no sign-up or installation. It runs directly in your browser."
+          }
+        }
+      ]
+    }
+    </script>
+  </body>
+</html>

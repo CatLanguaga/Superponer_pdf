@@ -11,6 +11,7 @@ import { loadPdfDocument, renderPdfPage } from './pdf-loader.js'
 import { loadImage } from './image-loader.js'
 import { composite, fitCanvasToSize } from './compositor.js'
 import { exportPng } from './export.js'
+import { t } from './i18n.js'
 
 // ─── PDF page cache ───────────────────────────────────
 // Pages already rendered for the current file are kept per-layer so
@@ -64,7 +65,7 @@ async function processFile(layer, file) {
     updateCanvasVisibility()
     render()
   } catch (err) {
-    showError(`Error al cargar "${file.name}": ${err.message}`)
+    showError(t.loadFileError(file.name, err.message))
   } finally {
     setLoading(layer, false)
   }
@@ -152,7 +153,7 @@ async function setPage(layer, pageNum) {
     updatePageInfo(layer)
     render()
   } catch (err) {
-    showError(`Error al cargar página: ${err.message}`)
+    showError(t.loadPageError(err.message))
   } finally {
     setLoading(layer, false)
   }

@@ -1,3 +1,5 @@
+import { t } from './i18n.js'
+
 const ACCEPTED = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp']
 
 // ─── State ────────────────────────────────────────────
@@ -83,12 +85,12 @@ function setDropState(dropEl, st) {
 }
 
 function validateFile(file) {
-  if (!file) return 'No se recibió archivo.'
+  if (!file) return t.noFile
   if (!ACCEPTED.includes(file.type) && !file.name.endsWith('.pdf')) {
-    return `Tipo no soportado: ${file.type || file.name}. Usa PDF, PNG, JPG o WEBP.`
+    return t.unsupportedType(file.type || file.name)
   }
   if (file.size > 100 * 1024 * 1024) {
-    return `Archivo demasiado grande (${(file.size / 1024 / 1024).toFixed(1)} MB). Máximo 100 MB.`
+    return t.fileTooLarge((file.size / 1024 / 1024).toFixed(1))
   }
   return null
 }
@@ -203,7 +205,7 @@ export function openPagePicker(layer, pdfDoc, totalPages, currentPage = 1) {
   return new Promise((resolve) => {
     const grid = els.pagePickerGrid
     grid.innerHTML = ''
-    els.pagePickerTitle.textContent = `Elegir página — Capa ${layer.toUpperCase()}`
+    els.pagePickerTitle.textContent = t.pickPageTitle(layer.toUpperCase())
     els.pagePicker.hidden = false
 
     let settled = false

@@ -75,6 +75,22 @@ header h1 {
   font-size: 13px;
 }
 
+.lang-switch {
+  margin-left: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  white-space: nowrap;
+}
+
+.lang-switch:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
 main {
   display: grid;
   grid-template-columns: 280px 1fr 280px;

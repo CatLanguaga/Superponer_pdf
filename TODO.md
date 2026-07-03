@@ -28,6 +28,10 @@
 - [x] Controles de opacidad y offset con input numérico editable (antes solo texto de solo lectura) — opacidad sincroniza slider↔número, offset X/Y editable a mano además del drag del canvas
 - [ ] Dark mode
 - [ ] Onboarding / tooltip inicial explicando flujo (cargar A, cargar B, arrastrar para alinear, exportar)
+- [ ] Exportar también a PDF (hoy solo PNG)
+- [ ] Modo comparación lado-a-lado (split view) como alternativa al overlay
+- [ ] Comparar PDF completo página por página en lote (no solo la página seleccionada)
+- [ ] Guardar/restaurar posición y opacidad como preset por sesión
 
 ## SEO
 - [x] Meta tags Open Graph / Twitter Card agregadas en `<head>` de `index.html`, con `og:image`/`twitter:image` apuntando a `public/og-image.png` (captura de pantalla movida ahí desde la raíz)
@@ -44,3 +48,28 @@
   - seo-content — revisión de calidad/E-E-A-T del copy ya escrito
   - seo-plan — plan general de posicionamiento
   - seo-audit — auditoría completa antes de publicar
+- [ ] Agregar JSON-LD `SoftwareApplication`/`WebApplication` (nombre, categoría, gratis, plataforma navegador) además del `FAQPage` ya existente
+- [ ] Unificar keywords entre `<title>`, meta description y OG — `<title>` actual ("Superponer PDF") no incluye "gratis"/"online"/"comparar" que sí aparecen en description/OG
+- [ ] `robots.txt` básico (allow all + referencia a sitemap.xml) una vez exista dominio
+- [ ] `manifest.json` + `apple-touch-icon` + favicon PNG fallback (hoy solo `favicon.svg`, sin fallback ni PWA metadata)
+- [ ] Revisar `hero.png` en `src/assets` — parece no referenciado en `index.html`, usarlo (ej. imagen ilustrativa con alt) o eliminarlo
+
+## Accesibilidad
+- [ ] `aria-label` en botones solo-ícono (`#clear-a`/`b`, `#zoom-in`/`out`, prev/next de página, swap, reset) — hoy dependen solo de `title` o nada
+- [ ] `role="alert"` en `#toast` para que errores se anuncien a lectores de pantalla
+- [ ] Foco visible y focus-trap en modal `#page-picker` (atrapar Tab dentro, Esc para cerrar, devolver foco al trigger)
+- [ ] Skip-link al contenido principal
+
+## Performance
+- [x] Optimizar peso de `favicon.svg` — era export de Figma con mask + 12 elipses con `feGaussianBlur` (glow interno invisible a tamaño de favicon) + fallbacks `display-p3` + 2 filtros duplicados. Aplanado a 1 path sólido: 9.5KB → 485 bytes
+- [x] `hero.png` en `src/assets` confirmado huérfano (0 referencias) — eliminado
+- [ ] Lazy-load o code-split de `pdfjs-dist` si en el futuro se agregan más vistas (hoy no es problema: worker ya carga vía `?url`, no inline; bundle es chico)
+
+## Multiidioma / i18n
+- [x] Decisión: páginas estáticas separadas por idioma (build-time), no toggle JS — necesario pa SEO real (Google indexa URL/HTML servido, no texto cambiado post-carga)
+- [x] `src/i18n.js` — diccionario es/en pa strings dinámicos (errores de carga, tipo de archivo inválido, título del selector de página), detecta locale por `document.documentElement.lang`
+- [x] `en/index.html` — página completa en inglés (meta/OG/Twitter/copy SEO/FAQ/JSON-LD traducidos), generada como entry aparte
+- [x] `vite.config.js` — build multi-página (`rollupOptions.input`: `index.html` + `en/index.html`), comparten `src/main.js`/`style.css`
+- [x] Selector de idioma — link cruzado en header (`/` ↔ `/en/`) con `hreflang`/`lang` en el `<a>`
+- [x] `og:locale:alternate` agregado en ambas páginas
+- [ ] hreflang tags `<link rel="alternate" hreflang="...">` completos + `sitemap.xml` con ambas URLs — pendientes hasta tener dominio público (hreflang requiere URL absoluta, no ruta relativa)
