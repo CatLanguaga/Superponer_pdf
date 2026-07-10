@@ -40,7 +40,7 @@
 - [x] Contenido SEO real debajo de la herramienta (misma página, sin home separado): sección "Cómo funciona" (3 pasos), "Casos de uso" (6 tarjetas), FAQ (`<details>` nativo, 6 preguntas) + `footer.site-footer` — copy específico a la herramienta, no genérico
 - [x] JSON-LD `FAQPage` agregado antes de `</body>`, sincronizado 1:1 con el FAQ visible
 - [x] Tagline del header ampliada para reforzar keywords (opacidad, alineación, exportar PNG)
-- [ ] `og:url` / `canonical` / sitemap.xml — pendientes hasta tener dominio público definido
+- [x] `og:url` / `canonical` / `sitemap.xml` — dominio confirmado (`pdf-compare.online`), agregados en `index.html`/`en/index.html` + `public/sitemap.xml` con hreflang cruzado
 - [ ] Ejecutar skills de SEO del proyecto (`.claude/skills/seo-*`) sobre `index.html` una vez publicado:
   - seo-technical — auditoría técnica base
   - seo-schema — validar el JSON-LD FAQPage ya agregado (Rich Results Test)
@@ -51,7 +51,7 @@
   - seo-audit — auditoría completa antes de publicar
 - [x] JSON-LD `WebApplication` agregado (nombre, categoría, oferta gratis, plataforma navegador) junto al `FAQPage` ya existente, en `index.html` y `en/index.html`
 - [x] Unificado keywords entre `<title>`, meta description y OG — `<title>` ahora "Superponer PDF gratis online — comparar y alinear PDFs e imágenes" (antes solo "Superponer PDF")
-- [ ] `robots.txt` básico (allow all + referencia a sitemap.xml) una vez exista dominio — confirmado faltante vía `lighthouse_audit` live (`live-seo-check` skill), tira SEO score a 91
+- [x] `robots.txt` básico (allow all + referencia a sitemap.xml) — agregado en `public/robots.txt` con dominio `pdf-compare.online`
 - [x] `llms.txt` en `public/` — resumen Markdown del sitio pa agentes IA, con secciones funcionalidad/páginas/notas pa agentes
 - [x] `manifest.json` + `apple-touch-icon` + favicon PNG fallback — iconos rasterizados desde `favicon.svg` (`sharp-cli`) sobre fondo blanco redondeado: `icon-192.png`/`icon-512.png` (manifest), `apple-touch-icon.png` (180×180), `favicon-32.png`/`favicon-16.png`; `theme-color` agregado
 - [ ] Revisar `hero.png` en `src/assets` — parece no referenciado en `index.html`, usarlo (ej. imagen ilustrativa con alt) o eliminarlo
@@ -75,4 +75,10 @@
 - [x] `vite.config.js` — build multi-página (`rollupOptions.input`: `index.html` + `en/index.html`), comparten `src/main.js`/`style.css`
 - [x] Selector de idioma — link cruzado en header (`/` ↔ `/en/`) con `hreflang`/`lang` en el `<a>`
 - [x] `og:locale:alternate` agregado en ambas páginas
-- [ ] hreflang tags `<link rel="alternate" hreflang="...">` completos + `sitemap.xml` con ambas URLs — pendientes hasta tener dominio público (hreflang requiere URL absoluta, no ruta relativa)
+- [x] hreflang tags `<link rel="alternate" hreflang="...">` completos (es/en/x-default) + `sitemap.xml` con ambas URLs — dominio `pdf-compare.online` confirmado
+
+## Deployment (Coolify)
+- [x] `Dockerfile` (multi-stage node build + nginx alpine), `nginx.conf` (gzip, cache 1 año en `/assets/`), `.dockerignore` (excluye `chrome/`, `.claude/`, backups)
+- [ ] Configurar recurso en Coolify: repo público `CatLanguaga/Superponer_pdf`, build pack Dockerfile, puerto 80, dominio `pdf-compare.online`
+- [ ] DNS: registro `A` de `pdf-compare.online` → IP del server Coolify (acción manual del usuario en el proveedor del dominio)
+- [ ] Tras deploy: reejecutar `live-seo-check` contra `https://pdf-compare.online` y validar JSON-LD con Rich Results Test

@@ -1,0 +1,8 @@
+node_modules
+dist
+.git
+chrome
+.claude
+.mcp.json
+*.bak
+Captura*.png
