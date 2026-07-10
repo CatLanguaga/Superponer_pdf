@@ -3,9 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#b5502f" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Overlay PDFs and images in layers to compare versions, check margins and verify alignment. Adjust opacity and export to PNG. No file uploads." />
-    <title>Overlay PDF</title>
+    <title>Overlay PDF Free Online — Compare and Align PDFs and Images</title>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -31,6 +36,7 @@
         <span class="logo-icon">⧉</span>
         <h1>Overlay PDF</h1>
         <p class="tagline">Compare and overlay PDFs or images in layers, adjust opacity and alignment, and export the result as PNG. No file uploads.</p>
+        <button class="btn-icon" id="theme-toggle" title="Switch theme" aria-label="Switch theme">☀️</button>
         <a class="lang-switch" href="/" hreflang="es" lang="es">Español</a>
       </header>
 
@@ -75,6 +81,7 @@
                   <button class="btn-icon" id="page-a-prev">‹</button>
                   <span id="page-a-info">1 / 1</span>
                   <button class="btn-icon" id="page-a-next">›</button>
+                  <input type="number" class="page-goto-input" id="page-a-goto" min="1" placeholder="#" title="Go to page" />
                   <button class="btn-icon" id="page-a-pick" title="Choose page">▦</button>
                 </div>
               </label>
@@ -160,6 +167,7 @@
                   <button class="btn-icon" id="page-b-prev">‹</button>
                   <span id="page-b-info">1 / 1</span>
                   <button class="btn-icon" id="page-b-next">›</button>
+                  <input type="number" class="page-goto-input" id="page-b-goto" min="1" placeholder="#" title="Go to page" />
                   <button class="btn-icon" id="page-b-pick" title="Choose page">▦</button>
                 </div>
               </label>
@@ -195,6 +203,31 @@
             <button class="btn-icon" id="page-picker-close">✕</button>
           </div>
           <div class="page-picker-grid" id="page-picker-grid"></div>
+        </div>
+      </div>
+
+      <!-- Onboarding -->
+      <div class="modal-overlay" id="onboarding-modal" hidden>
+        <div class="modal-box modal-box--onboarding">
+          <div class="modal-header">
+            <span>How it works</span>
+            <button class="btn-icon" id="onboarding-close">✕</button>
+          </div>
+          <div class="onboarding-steps">
+            <div class="onboarding-step">
+              <span class="step-number">1</span>
+              <p>Load a PDF or image into Layer A and another into Layer B.</p>
+            </div>
+            <div class="onboarding-step">
+              <span class="step-number">2</span>
+              <p>Lower the opacity and drag on the canvas to align both layers.</p>
+            </div>
+            <div class="onboarding-step">
+              <span class="step-number">3</span>
+              <p>Export the result as a PNG image.</p>
+            </div>
+          </div>
+          <button class="btn-primary onboarding-cta" id="onboarding-got-it">Got it</button>
         </div>
       </div>
 
@@ -295,6 +328,22 @@
 
     </div>
     <script type="module" src="/src/main.js"></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Overlay PDF",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (web browser)",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free tool to overlay two PDFs or images in layers, adjust opacity and alignment, and export the result as PNG. Everything runs in the browser, no files are uploaded."
+    }
+    </script>
 
     <script type="application/ld+json">
     {

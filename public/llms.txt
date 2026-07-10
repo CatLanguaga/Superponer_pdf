@@ -1,0 +1,18 @@
+# Superponer PDF
+
+> Herramienta web gratuita para superponer dos PDFs o imágenes en capas, comparar versiones, revisar márgenes y verificar alineación. Todo se procesa en el navegador (Canvas, PDF.js), sin subir archivos a ningún servidor. Exporta el resultado como PNG.
+
+## Funcionalidad
+- Carga PDF, PNG, JPG o WEBP en Capa A y Capa B, en cualquier combinación.
+- Selector de página para PDFs de varias páginas (miniaturas de todas las páginas).
+- Ajuste de opacidad y posición (arrastre o coordenadas X/Y numéricas) por capa.
+- Exportación del resultado superpuesto a imagen PNG.
+- Disponible en español (/) e inglés (/en/).
+
+## Páginas
+- [/](/): Herramienta en español (interfaz completa, FAQ, casos de uso).
+- [/en/](/en/): English version of the tool (same functionality).
+
+## Notas para agentes
+- No requiere registro, cuenta ni backend: es una app 100% client-side.
+- No hay API pública; la interacción es a través de la interfaz web (drag & drop o selector de archivo).

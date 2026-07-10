@@ -7,23 +7,30 @@
 /* Fix: CSS display overrides the [hidden] attribute */
 [hidden] { display: none !important; }
 
+/* Light is the primary theme: it lives directly on :root so the first
+   paint is already correct (no dark flash before the JS theme toggle
+   runs). Dark is an opt-in override behind [data-theme="dark"]. */
 :root {
-  --bg:           #0d0d14;
-  --surface:      #15151f;
-  --surface-2:    #1e1e2e;
-  --border:       #2a2a3e;
-  --border-hover: #4a4a6e;
-  --text:         #ddddf0;
-  --text-muted:   #7777aa;
-  --accent:       #7c6af7;
-  --accent-dim:   rgba(124, 106, 247, 0.15);
-  --accent-hover: #9a8bff;
-  --layer-a:      #4f8ef7;
-  --layer-a-dim:  rgba(79, 142, 247, 0.15);
-  --layer-b:      #f74f8e;
-  --layer-b-dim:  rgba(247, 79, 142, 0.15);
-  --success:      #4fd18e;
-  --error:        #f7614f;
+  --bg:           #f7f4ee;
+  --surface:      #fffdf8;
+  --surface-2:    #efe9dc;
+  --border:       #c9bda3;
+  --border-hover: #96876a;
+  --card-shadow:  0 1px 3px rgba(60, 45, 20, 0.06), 0 1px 2px rgba(60, 45, 20, 0.04);
+  --text:         #1a150c;
+  --text-muted:   #4f473a;
+  --icon:         #453f33;
+  --accent:       #b5502f;
+  --accent-dim:   rgba(181, 80, 47, 0.1);
+  --accent-hover: #9c4327;
+  --layer-a:      #2e6690;
+  --layer-a-dim:  rgba(46, 102, 144, 0.12);
+  --layer-a-border: rgba(46, 102, 144, 0.35);
+  --layer-b:      #a83566;
+  --layer-b-dim:  rgba(168, 53, 102, 0.1);
+  --layer-b-border: rgba(168, 53, 102, 0.32);
+  --success:      #2f9d64;
+  --error:        #d6412f;
   --radius:       10px;
   --radius-sm:    6px;
 
@@ -33,6 +40,51 @@
   color: var(--text);
   background: var(--bg);
 }
+
+:root[data-theme="dark"] {
+  --bg:           #0d0d14;
+  --surface:      #15151f;
+  --surface-2:    #1e1e2e;
+  --border:       #2a2a3e;
+  --border-hover: #4a4a6e;
+  --text:         #ddddf0;
+  --text-muted:   #7777aa;
+  --icon:         #9797c0;
+  --accent:       #7c6af7;
+  --accent-dim:   rgba(124, 106, 247, 0.15);
+  --accent-hover: #9a8bff;
+  --layer-a:      #4f8ef7;
+  --layer-a-dim:  rgba(79, 142, 247, 0.15);
+  --layer-a-border: rgba(79, 142, 247, 0.4);
+  --layer-b:      #f74f8e;
+  --layer-b-dim:  rgba(247, 79, 142, 0.15);
+  --layer-b-border: rgba(247, 79, 142, 0.4);
+  --success:      #4fd18e;
+  --error:        #f7614f;
+  --card-shadow:  none;
+}
+
+#output-canvas {
+  box-shadow: 0 4px 24px rgba(20, 20, 40, 0.12);
+}
+:root[data-theme="dark"] #output-canvas {
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.modal-overlay {
+  background: rgba(20, 20, 36, 0.5);
+}
+:root[data-theme="dark"] .modal-overlay {
+  background: rgba(0,0,0,0.65);
+}
+
+.drop-zone.loading::after {
+  background: rgba(246, 247, 251, 0.82);
+}
+:root[data-theme="dark"] .drop-zone.loading::after {
+  background: rgba(13,13,20,0.72);
+}
+
 
 body {
   min-height: 100dvh;
@@ -108,6 +160,7 @@ main {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
   padding: 14px;
   overflow-y: auto;
   /* Reserva espacio para los controles (ocultos hasta cargar capa) para
@@ -144,13 +197,13 @@ main {
 .layer-badge--a {
   background: var(--layer-a-dim);
   color: var(--layer-a);
-  border: 1px solid rgba(79, 142, 247, 0.3);
+  border: 1px solid var(--layer-a-border);
 }
 
 .layer-badge--b {
   background: var(--layer-b-dim);
   color: var(--layer-b);
-  border: 1px solid rgba(247, 79, 142, 0.3);
+  border: 1px solid var(--layer-b-border);
 }
 
 .btn-clear {
@@ -171,6 +224,7 @@ main {
   height: 220px;
   border: 2px dashed var(--border);
   border-radius: var(--radius-sm);
+  box-shadow: var(--card-shadow);
   overflow: hidden;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
@@ -223,8 +277,8 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
   background: var(--accent-dim);
 }
 
-#drop-a[data-state="loaded"] { border-color: rgba(79, 142, 247, 0.4); }
-#drop-b[data-state="loaded"] { border-color: rgba(247, 79, 142, 0.4); }
+#drop-a[data-state="loaded"] { border-color: var(--layer-a-border); }
+#drop-b[data-state="loaded"] { border-color: var(--layer-b-border); }
 
 .drop-idle,
 .drop-hover {
@@ -344,6 +398,32 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
   font-variant-numeric: tabular-nums;
 }
 
+.page-goto-input {
+  width: 34px;
+  text-align: center;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 2px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-goto-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.page-goto-input::-webkit-outer-spin-button,
+.page-goto-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.page-goto-input {
+  -moz-appearance: textfield;
+}
+
 .file-info {
   font-size: 11px;
   color: var(--text-muted);
@@ -359,6 +439,7 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
   overflow: hidden;
   position: relative;
 }
@@ -377,7 +458,7 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
 
 .empty-icon {
   font-size: 48px;
-  opacity: 0.2;
+  opacity: 0.3;
 }
 
 .canvas-wrapper {
@@ -401,7 +482,6 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
   max-width: 100%;
   max-height: 100%;
   border-radius: 4px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
   transform-origin: center;
   flex-shrink: 0;
 }
@@ -418,7 +498,7 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
 
 .drag-label {
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--icon);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-right: 2px;
@@ -432,7 +512,7 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
   border-radius: var(--radius-sm);
   font-size: 12px;
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--icon);
   background: var(--surface);
   border: 1px solid var(--border);
   cursor: pointer;
@@ -442,12 +522,12 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
 .btn-drag-mode[data-active="true"][data-layer="a"] {
   background: var(--layer-a-dim);
   color: var(--layer-a);
-  border-color: rgba(79,142,247,0.4);
+  border-color: var(--layer-a-border);
 }
 .btn-drag-mode[data-active="true"][data-layer="b"] {
   background: var(--layer-b-dim);
   color: var(--layer-b);
-  border-color: rgba(247,79,142,0.4);
+  border-color: var(--layer-b-border);
 }
 
 .drag-toolbar .btn-icon { margin-left: auto; }
@@ -504,7 +584,7 @@ body.dragging-file .drop-zone:not([data-state="loaded"]) {
   font-size: 11px;
   padding: 2px 7px;
   border-radius: 4px;
-  color: var(--text-muted);
+  color: var(--icon);
   background: var(--surface-2);
   border: 1px solid var(--border);
   cursor: pointer;
@@ -535,8 +615,12 @@ button {
   transition: background 0.15s, color 0.15s, opacity 0.15s;
 }
 
+/* Disabled state uses explicit muted colors instead of opacity: fading
+   the whole button (bg + border + text) via opacity crushes contrast
+   almost to nothing on a light background, since everything blends
+   toward the near-white page color. Muted colors stay legible in both
+   themes while still reading as "present but inactive". */
 button:disabled {
-  opacity: 0.35;
   cursor: not-allowed;
 }
 
@@ -553,6 +637,11 @@ button:disabled {
   background: var(--accent-hover);
 }
 
+.btn-primary:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
 .btn-secondary {
   background: var(--surface-2);
   color: var(--text);
@@ -565,6 +654,10 @@ button:disabled {
 .btn-secondary:not(:disabled):hover {
   border-color: var(--border-hover);
   background: var(--surface);
+}
+
+.btn-secondary:disabled {
+  color: var(--text-muted);
 }
 
 .btn-ghost {
@@ -588,9 +681,13 @@ button:disabled {
   height: 28px;
   border-radius: var(--radius-sm);
   font-size: 15px;
-  color: var(--text-muted);
+  color: var(--icon);
   background: var(--surface-2);
   border: 1px solid var(--border);
+}
+
+.btn-icon:disabled {
+  color: var(--border-hover);
 }
 
 .btn-icon:not(:disabled):hover {
@@ -626,7 +723,6 @@ button:disabled {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -704,6 +800,37 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+/* ─── Onboarding modal ────────────────────────────────── */
+
+.modal-box--onboarding {
+  width: min(440px, 92vw);
+}
+
+.onboarding-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 20px 4px;
+}
+
+.onboarding-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.onboarding-step p {
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  padding-top: 3px;
+}
+
+.onboarding-cta {
+  margin: 16px 20px 20px;
+  align-self: flex-end;
+}
+
 /* ─── Loading overlay ────────────────────────────────── */
 
 .drop-zone.loading::after {
@@ -711,7 +838,6 @@ button:disabled {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: rgba(13,13,20,0.72);
 }
 
 .drop-zone.loading::before {
@@ -723,7 +849,7 @@ button:disabled {
   width: 30px;
   height: 30px;
   margin: -15px 0 0 -15px;
-  border: 3px solid rgba(255,255,255,0.15);
+  border: 3px solid transparent;
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;

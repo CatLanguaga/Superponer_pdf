@@ -3,9 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#b5502f" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Superpone PDFs e imágenes en capas para comparar versiones, revisar márgenes y verificar alineación. Ajusta opacidad y exporta a PNG. Sin subir archivos." />
-    <title>Superponer PDF</title>
+    <title>Superponer PDF gratis online — comparar y alinear PDFs e imágenes</title>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -31,6 +36,7 @@
         <span class="logo-icon">⧉</span>
         <h1>Superponer PDF</h1>
         <p class="tagline">Compara y superpone PDFs o imágenes en capas, ajusta opacidad y alineación, y exporta el resultado en PNG. Sin subir archivos.</p>
+        <button class="btn-icon" id="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">☀️</button>
         <a class="lang-switch" href="/en/" hreflang="en" lang="en">English</a>
       </header>
 
@@ -75,6 +81,7 @@
                   <button class="btn-icon" id="page-a-prev">‹</button>
                   <span id="page-a-info">1 / 1</span>
                   <button class="btn-icon" id="page-a-next">›</button>
+                  <input type="number" class="page-goto-input" id="page-a-goto" min="1" placeholder="#" title="Ir a página" />
                   <button class="btn-icon" id="page-a-pick" title="Elegir página">▦</button>
                 </div>
               </label>
@@ -160,6 +167,7 @@
                   <button class="btn-icon" id="page-b-prev">‹</button>
                   <span id="page-b-info">1 / 1</span>
                   <button class="btn-icon" id="page-b-next">›</button>
+                  <input type="number" class="page-goto-input" id="page-b-goto" min="1" placeholder="#" title="Ir a página" />
                   <button class="btn-icon" id="page-b-pick" title="Elegir página">▦</button>
                 </div>
               </label>
@@ -195,6 +203,31 @@
             <button class="btn-icon" id="page-picker-close">✕</button>
           </div>
           <div class="page-picker-grid" id="page-picker-grid"></div>
+        </div>
+      </div>
+
+      <!-- Onboarding -->
+      <div class="modal-overlay" id="onboarding-modal" hidden>
+        <div class="modal-box modal-box--onboarding">
+          <div class="modal-header">
+            <span>Cómo funciona</span>
+            <button class="btn-icon" id="onboarding-close">✕</button>
+          </div>
+          <div class="onboarding-steps">
+            <div class="onboarding-step">
+              <span class="step-number">1</span>
+              <p>Carga un PDF o imagen en la Capa A y otro en la Capa B.</p>
+            </div>
+            <div class="onboarding-step">
+              <span class="step-number">2</span>
+              <p>Baja la opacidad y arrastra sobre el lienzo para alinear ambas capas.</p>
+            </div>
+            <div class="onboarding-step">
+              <span class="step-number">3</span>
+              <p>Exporta el resultado como imagen PNG.</p>
+            </div>
+          </div>
+          <button class="btn-primary onboarding-cta" id="onboarding-got-it">Entendido</button>
         </div>
       </div>
 
@@ -295,6 +328,22 @@
 
     </div>
     <script type="module" src="/src/main.js"></script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Superponer PDF",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (navegador web)",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Herramienta gratuita para superponer dos PDFs o imágenes en capas, ajustar opacidad y alineación, y exportar el resultado en PNG. Todo se procesa en el navegador, sin subir archivos."
+    }
+    </script>
 
     <script type="application/ld+json">
     {

@@ -6,7 +6,7 @@
 - [x] Resaltado global: al arrastrar cualquier archivo sobre la ventana, ambas zonas se iluminan de una vez (clase `dragging-file` en `<body>`), no hace falta acertar el target exacto.
 - [x] `preventDefault` global en `dragover`/`drop` para que el navegador no abra el archivo si se suelta fuera de una zona.
 - [ ] Feedback visual claro de archivo inválido (tipo no soportado) sin usar solo `showError` genérico
-- [ ] Soporte para arrastrar múltiples archivos y asignarlos automático a capa A/B si ambas están vacías
+- [x] Soporte para arrastrar múltiples archivos y asignarlos automático a capa A/B si ambas están vacías — `assignMultiFiles()` en `ui.js`, dropar 2+ archivos en cualquier zona o fuera de ellas los reparte en orden A→B saltando capas ya cargadas
 
 ## Bugs corregidos
 - [x] Canvas de salida se deformaba al arrastrar en offsets positivos — `compositor.js` sumaba el offset al tamaño del canvas (`width + offsetA.x`), creciendo sin límite y rompiendo el zoom/layout. Ahora el frame de salida es fijo al tamaño natural de las capas; el offset solo desplaza el contenido dentro/fuera del marco (se recorta lo que se sale).
@@ -18,7 +18,7 @@
 - [x] Al cargar PDF de +1 página, se abre el picker automático antes de renderizar (no asume página 1)
 - [x] Botón `▦` junto a prev/next pa reabrir el picker y cambiar de página cuando sea
 - [x] Cache de páginas ya renderizadas por capa (`_pageCache` en `main.js`) — `pdf-loader.js` ahora carga el doc una vez (`loadPdfDocument`) y renderiza páginas sueltas (`renderPdfPage`), sin re-decodificar el PDF cada vez
-- [ ] Input numérico directo "ir a página N" además de flechas/grid
+- [x] Input numérico directo "ir a página N" además de flechas/grid — campo `#page-a-goto`/`#page-b-goto` en el `page-nav`, clamp a `[1, totalPages]`, dispara en Enter o blur (`wireGoto()` en `main.js`)
 
 ## UI general
 - [x] Revisar jerarquía visual — layout se reorganiza mucho al cargar archivos, sensación de "salto". Causa: `.layer-panel` sin altura fija + `[hidden]` en `.layer-controls` (display:none→flex) crecía el panel al cargar, y `main` (grid de 1 fila) estiraba toda la fila incl. canvas. Fix: `min-height: 440px` en `.layer-panel` (`style.css`) reserva el espacio de los controles desde el inicio.
@@ -26,8 +26,9 @@
 - [ ] Modo responsive / mobile (verificar `style.css`, layout actual parece pensado para desktop)
 - [ ] Atajos de teclado para swap, reset, export
 - [x] Controles de opacidad y offset con input numérico editable (antes solo texto de solo lectura) — opacidad sincroniza slider↔número, offset X/Y editable a mano además del drag del canvas
-- [ ] Dark mode
-- [ ] Onboarding / tooltip inicial explicando flujo (cargar A, cargar B, arrastrar para alinear, exportar)
+- [x] Dark mode — ahora vive detrás de `:root[data-theme="dark"]` en `style.css` (opt-in vía toggle)
+- [x] Light mode — es el tema **primario/por defecto** (paleta directa en `:root`, sin depender de atributo ni de `prefers-color-scheme`, evita flash oscuro). Toggle `#theme-toggle` en el header, persiste en `localStorage`. Paleta recalibrada para contraste real: variable `--icon` propia para glifos de íconos (antes se perdían en `--text-muted` sobre `--surface-2`), piso de opacidad de `button:disabled` subido de 0.35→0.5 en claro (los botones de acción deshabilitados eran casi invisibles)
+- [x] Onboarding / tooltip inicial explicando flujo (cargar A, cargar B, arrastrar para alinear, exportar) — modal `#onboarding-modal`, se muestra una sola vez (flag en `localStorage`)
 - [ ] Exportar también a PDF (hoy solo PNG)
 - [ ] Modo comparación lado-a-lado (split view) como alternativa al overlay
 - [ ] Comparar PDF completo página por página en lote (no solo la página seleccionada)
@@ -48,10 +49,11 @@
   - seo-content — revisión de calidad/E-E-A-T del copy ya escrito
   - seo-plan — plan general de posicionamiento
   - seo-audit — auditoría completa antes de publicar
-- [ ] Agregar JSON-LD `SoftwareApplication`/`WebApplication` (nombre, categoría, gratis, plataforma navegador) además del `FAQPage` ya existente
-- [ ] Unificar keywords entre `<title>`, meta description y OG — `<title>` actual ("Superponer PDF") no incluye "gratis"/"online"/"comparar" que sí aparecen en description/OG
-- [ ] `robots.txt` básico (allow all + referencia a sitemap.xml) una vez exista dominio
-- [ ] `manifest.json` + `apple-touch-icon` + favicon PNG fallback (hoy solo `favicon.svg`, sin fallback ni PWA metadata)
+- [x] JSON-LD `WebApplication` agregado (nombre, categoría, oferta gratis, plataforma navegador) junto al `FAQPage` ya existente, en `index.html` y `en/index.html`
+- [x] Unificado keywords entre `<title>`, meta description y OG — `<title>` ahora "Superponer PDF gratis online — comparar y alinear PDFs e imágenes" (antes solo "Superponer PDF")
+- [ ] `robots.txt` básico (allow all + referencia a sitemap.xml) una vez exista dominio — confirmado faltante vía `lighthouse_audit` live (`live-seo-check` skill), tira SEO score a 91
+- [x] `llms.txt` en `public/` — resumen Markdown del sitio pa agentes IA, con secciones funcionalidad/páginas/notas pa agentes
+- [x] `manifest.json` + `apple-touch-icon` + favicon PNG fallback — iconos rasterizados desde `favicon.svg` (`sharp-cli`) sobre fondo blanco redondeado: `icon-192.png`/`icon-512.png` (manifest), `apple-touch-icon.png` (180×180), `favicon-32.png`/`favicon-16.png`; `theme-color` agregado
 - [ ] Revisar `hero.png` en `src/assets` — parece no referenciado en `index.html`, usarlo (ej. imagen ilustrativa con alt) o eliminarlo
 
 ## Accesibilidad
@@ -59,6 +61,7 @@
 - [ ] `role="alert"` en `#toast` para que errores se anuncien a lectores de pantalla
 - [ ] Foco visible y focus-trap en modal `#page-picker` (atrapar Tab dentro, Esc para cerrar, devolver foco al trigger)
 - [ ] Skip-link al contenido principal
+- [ ] Contraste de color insuficiente en algún texto/fondo — detectado vía `lighthouse_audit` live (audit `color-contrast`, Accessibility 95/100)
 
 ## Performance
 - [x] Optimizar peso de `favicon.svg` — era export de Figma con mask + 12 elipses con `feGaussianBlur` (glow interno invisible a tamaño de favicon) + fallbacks `display-p3` + 2 filtros duplicados. Aplanado a 1 path sólido: 9.5KB → 485 bytes

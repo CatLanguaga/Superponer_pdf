@@ -181,6 +181,21 @@ async function pickPage(layer) {
 els.pageAPick.addEventListener('click', () => pickPage('a'))
 els.pageBPick.addEventListener('click', () => pickPage('b'))
 
+// ─── Go to page N ──────────────────────────────────────
+function wireGoto(input, layer) {
+  const go = () => {
+    const st = state[layer]
+    if (!st._pdfDoc || !input.value) return
+    const n = Math.min(st.totalPages, Math.max(1, Math.round(Number(input.value))))
+    input.value = ''
+    if (Number.isFinite(n) && n !== st.pageNum) setPage(layer, n)
+  }
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { go(); input.blur() } })
+  input.addEventListener('blur', go)
+}
+wireGoto(els.pageAGoto, 'a')
+wireGoto(els.pageBGoto, 'b')
+
 // ─── Canvas drag to move layers ───────────────────────
 let dragActive = false
 let dragLastX = 0, dragLastY = 0

@@ -37,9 +37,11 @@ export const els = {
   pageAPrev:      $('page-a-prev'),
   pageANext:      $('page-a-next'),
   pageAPick:      $('page-a-pick'),
+  pageAGoto:      $('page-a-goto'),
   pageBPrev:      $('page-b-prev'),
   pageBNext:      $('page-b-next'),
   pageBPick:      $('page-b-pick'),
+  pageBGoto:      $('page-b-goto'),
   pagePicker:      $('page-picker'),
   pagePickerTitle: $('page-picker-title'),
   pagePickerClose: $('page-picker-close'),
@@ -68,6 +70,10 @@ export const els = {
   btnReset:       $('btn-reset'),
   btnExport:      $('btn-export'),
   toast:          $('toast'),
+  themeToggle:      $('theme-toggle'),
+  onboardingModal:  $('onboarding-modal'),
+  onboardingClose:  $('onboarding-close'),
+  onboardingGotIt:  $('onboarding-got-it'),
 }
 
 // ─── Toast ────────────────────────────────────────────
@@ -108,7 +114,14 @@ function wireDrop(dropEl, fileInput) {
   })
   dropEl.addEventListener('drop', (e) => {
     e.preventDefault()
-    const file = e.dataTransfer.files[0]
+    const files = e.dataTransfer.files
+    // Multiple files dropped at once: let the window-level handler
+    // assign them across both empty layers instead of just this zone.
+    if (files.length > 1) {
+      if (dropEl.dataset.state !== 'loaded') setDropState(dropEl, 'idle')
+      return
+    }
+    const file = files[0]
     const err = validateFile(file)
     if (err) { showError(err); setDropState(dropEl, 'idle'); return }
     fileInput.dispatchEvent(Object.assign(new Event('_drop'), { droppedFile: file }))
@@ -147,7 +160,24 @@ window.addEventListener('drop', (e) => {
   e.preventDefault()
   dragDepth = 0
   document.body.classList.remove('dragging-file')
+  const files = Array.from(e.dataTransfer?.files ?? [])
+  if (files.length > 1) assignMultiFiles(files)
 })
+
+// Multiple files dropped at once (on a zone or anywhere on the page):
+// fill whichever layers are still empty, in A-then-B order.
+function assignMultiFiles(files) {
+  const queue = [...files]
+  for (const layer of ['a', 'b']) {
+    if (state[layer].canvas) continue
+    const file = queue.shift()
+    if (!file) break
+    const err = validateFile(file)
+    if (err) { showError(err); continue }
+    const input = layer === 'a' ? els.fileA : els.fileB
+    input.dispatchEvent(Object.assign(new Event('_drop'), { droppedFile: file }))
+  }
+}
 
 els.pickA.addEventListener('click', (e) => { e.stopPropagation(); els.fileA.click() })
 els.pickB.addEventListener('click', (e) => { e.stopPropagation(); els.fileB.click() })
@@ -347,3 +377,39 @@ export function setLoading(layer, loading) {
   const drop = layer === 'a' ? els.dropA : els.dropB
   drop.classList.toggle('loading', loading)
 }
+
+// ─── Theme (dark/light) ────────────────────────────────
+const THEME_KEY = 'superponer-pdf-theme'
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme
+  if (els.themeToggle) els.themeToggle.textContent = theme === 'light' ? '☀️' : '🌙'
+}
+
+// Light is the primary theme — it's what :root renders by default, so
+// only switch away from it when the user explicitly picked dark before.
+const savedTheme = localStorage.getItem(THEME_KEY)
+applyTheme(savedTheme || 'light')
+
+els.themeToggle?.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+  localStorage.setItem(THEME_KEY, next)
+  applyTheme(next)
+})
+
+// ─── Onboarding ────────────────────────────────────────
+const ONBOARDED_KEY = 'superponer-pdf-onboarded'
+
+function closeOnboarding() {
+  els.onboardingModal.hidden = true
+  localStorage.setItem(ONBOARDED_KEY, '1')
+}
+
+if (els.onboardingModal && !localStorage.getItem(ONBOARDED_KEY)) {
+  els.onboardingModal.hidden = false
+}
+els.onboardingClose?.addEventListener('click', closeOnboarding)
+els.onboardingGotIt?.addEventListener('click', closeOnboarding)
+els.onboardingModal?.addEventListener('click', (e) => {
+  if (e.target === els.onboardingModal) closeOnboarding()
+})
